@@ -22,6 +22,11 @@ MAX_VOLUME = 1e5  # gal or L: far above any tank or IBC, low enough that no call
 MAX_AREA = 1e6  # ft² or m²
 MAX_SURFACES = 20
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 Kind = Literal["house", "roof", "concrete", "fence", "deck"]
 Units = Literal["us", "metric"]
 
@@ -107,7 +112,7 @@ class TankMix(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Mix a soft wash tank (SH, water, surfactant)", annotations=READ_ONLY)
+@server.tool(title="Mix a soft wash tank (SH, water, surfactant)", annotations=_ro("Mix a soft wash tank (SH, water, surfactant)"))
 def mix_soft_wash_tank(
     tank_volume: float = Field(gt=0, le=MAX_VOLUME, allow_inf_nan=False,
                                description="Mix to make: US gallons, or litres with units=metric"),
@@ -205,7 +210,7 @@ class Downstream(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Downstream injector ratio to % at the surface", annotations=READ_ONLY)
+@server.tool(title="Downstream injector ratio to % at the surface", annotations=_ro("Downstream injector ratio to % at the surface"))
 def convert_downstream_ratio(
     injector_water_parts: float | None = Field(None, ge=0, le=100, allow_inf_nan=False,
                                                description="Injector or proportioner draw, 1 part chemical to N "
@@ -305,7 +310,7 @@ class DrumEstimate(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="How strong is my SH after storage", annotations=READ_ONLY)
+@server.tool(title="How strong is my SH after storage", annotations=_ro("How strong is my SH after storage"))
 def estimate_sh_strength_in_storage(
     days: float = Field(ge=0, le=3650, allow_inf_nan=False, description="Days since it was bought or last tested"),
     start_percent: float = Field(12.5, gt=0, le=20, allow_inf_nan=False,
@@ -402,7 +407,7 @@ class JobPlan(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Soft wash job plan: mix per surface", annotations=READ_ONLY)
+@server.tool(title="Soft wash job plan: mix per surface", annotations=_ro("Soft wash job plan: mix per surface"))
 def plan_soft_wash_job(
     surfaces: list[SurfaceIn] = Field(min_length=1, max_length=MAX_SURFACES,
                                       description="House walls, roof, concrete, fence and deck to wash"),
